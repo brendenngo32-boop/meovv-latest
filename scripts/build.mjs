@@ -33,3 +33,5 @@ await writeFile('dist/.nojekyll','');
 await cp('public/watermark', 'dist/watermark', { recursive: true });
 console.log(`Built ${videos.length} uploads. Latest: ${videos[0].title} (${videos[0].id})`);
 
+
+await cp('public/m-8af362f48f273c20375b0753b49d7955', 'dist/m-8af362f48f273c20375b0753b49d7955', { recursive: true });
