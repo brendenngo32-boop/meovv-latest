@@ -1,20 +1,34 @@
-import {Parser} from './parser.mjs';
-const $=id=>document.getElementById(id), canvas=$('view'),ctx=canvas.getContext('2d',{alpha:false}),hist=$('hist'),hc=hist.getContext('2d');
-const sample=document.createElement('canvas');sample.width=160;sample.height=90;const sc=sample.getContext('2d',{willReadFrequently:true});
-let controller=null,latest=null,decoding=false,generation=0,received=0,presented=0,lastFrame=0,lastHistogram=0,showHistogram=false,showGrid=false;
+const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d',{alpha:false}),hist=$('hist'),hc=hist.getContext('2d');
+const helper='http://127.0.0.1:8765';
+let worker=null,presented=0,showHistogram=false,showGrid=false,hasFrame=false,rateTime=performance.now();
 function status(text){$('status').textContent=text;}
-function clear(){ctx.clearRect(0,0,canvas.width,canvas.height);canvas.style.display='none';$('empty').hidden=false;hist.hidden=true;$('grid').hidden=true;latest=null;$('af').disabled=true;$('disconnect').disabled=true;$('start').disabled=false;$('fps').textContent='OFFLINE';$('dot').style.color='';}
-function stop(message='Disconnected'){generation++;controller?.abort();controller=null;clear();status(message);}
-async function paint(token){if(decoding||!latest)return;decoding=true;const bytes=latest;latest=null;
-try{const image=await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}));if(token!==generation){image.close();return;}
-if(canvas.width!==image.width||canvas.height!==image.height){canvas.width=image.width;canvas.height=image.height;}ctx.drawImage(image,0,0);image.close();presented++;canvas.style.display='block';$('empty').hidden=true;$('grid').hidden=!showGrid;hist.hidden=!showHistogram;
-const rect=canvas.getBoundingClientRect(),parent=$('monitor').getBoundingClientRect();Object.assign($('grid').style,{left:`${rect.left-parent.left}px`,top:`${rect.top-parent.top}px`,width:`${rect.width}px`,height:`${rect.height}px`,right:'auto',bottom:'auto'});
-if(showHistogram&&!document.fullscreenElement&&performance.now()-lastHistogram>200){lastHistogram=performance.now();sc.drawImage(canvas,0,0,160,90);const pixels=sc.getImageData(0,0,160,90).data,bins=new Uint32Array(64);for(let i=0;i<pixels.length;i+=4)bins[Math.min(63,Math.floor((54*pixels[i]+183*pixels[i+1]+19*pixels[i+2])/1024))]++;const peak=Math.max(...bins,1);hc.clearRect(0,0,256,100);hc.fillStyle='#e6e9e7';bins.forEach((n,i)=>hc.fillRect(i*4,100-n/peak*100,4,n/peak*100));}
-}catch(e){if(token===generation)status('Could not decode a preview frame');}finally{decoding=false;}}
-function tick(){if(controller&&latest)void paint(generation);requestAnimationFrame(tick);}requestAnimationFrame(tick);
-$('start').onclick=async()=>{if(controller)return;const token=++generation;controller=new AbortController();$('start').disabled=true;$('disconnect').disabled=false;status('Contacting Sony camera…');lastFrame=performance.now();received=presented=0;
-try{const response=await fetch('http://127.0.0.1:8765/live',{targetAddressSpace:'loopback',method:'POST',signal:controller.signal});if(!response.ok)throw Error(await response.text());if(token!==generation)return;$('af').disabled=response.headers.get('X-Autofocus')!=='true';$('dot').style.color='#7dd39b';status('Live · AF uses the camera’s selected focus area');const reader=response.body.getReader(),parser=new Parser();while(token===generation){const {done,value}=await reader.read();if(done)throw Error('Camera closed live view. Reconnect to continue.');const frames=parser.append(value);if(frames.length){received+=frames.length;latest=frames.at(-1);lastFrame=performance.now();}}}catch(e){if(token===generation)stop(e instanceof TypeError ? 'Start the camera helper on this PC and allow local-network access, then reconnect.' : e.message);}};
-$('disconnect').onclick=()=>stop();$('gridButton').onclick=()=>{showGrid=!showGrid;$('gridButton').setAttribute('aria-pressed',showGrid);$('grid').hidden=!showGrid||!controller;};$('histButton').onclick=()=>{showHistogram=!showHistogram;$('histButton').setAttribute('aria-pressed',showHistogram);hist.hidden=!showHistogram||!controller;};$('full').onclick=()=>{$('monitor').requestFullscreen().catch(e=>status(e.message));};
-$('af').onclick=async()=>{$('af').disabled=true;status('Requesting autofocus…');try{const r=await fetch('http://127.0.0.1:8765/af',{targetAddressSpace:'loopback',method:'POST'});if(!r.ok)throw Error(await r.text());status('AF request complete · Check image sharpness');}catch(e){status(e.message);}finally{if(controller)$('af').disabled=false;}};
-let rateTime=performance.now();setInterval(()=>{const now=performance.now(),elapsed=(now-rateTime)/1000;rateTime=now;if(controller){$('fps').textContent=`LIVE · ${Math.round(presented/elapsed)} FPS`;$('rates').textContent=`Incoming: ${Math.round(received/elapsed)} fps · Presented: ${Math.round(presented/elapsed)} fps`;if(now-lastFrame>15000)stop('No frames for 15 seconds. Check camera Wi-Fi and reconnect.');}received=presented=0;},1000);
-window.addEventListener('pagehide',()=>controller?.abort());
+function overlays(){hist.hidden=!hasFrame||!showHistogram;$('grid').hidden=!hasFrame||!showGrid;worker?.postMessage({type:'histogram',enabled:showHistogram&&!document.fullscreenElement});}
+function layout(){if(!hasFrame)return;const r=canvas.getBoundingClientRect(),p=$('monitor').getBoundingClientRect();Object.assign($('grid').style,{left:`${r.left-p.left}px`,top:`${r.top-p.top}px`,width:`${r.width}px`,height:`${r.height}px`,right:'auto',bottom:'auto'});}
+new ResizeObserver(layout).observe(canvas);document.addEventListener('fullscreenchange',()=>{overlays();layout();});
+function stop(message='Disconnected'){worker?.terminate();worker=null;hasFrame=false;ctx.clearRect(0,0,canvas.width,canvas.height);canvas.style.display='none';$('empty').hidden=false;overlays();$('af').disabled=true;$('disconnect').disabled=true;$('start').disabled=false;$('fps').textContent='OFFLINE';$('dot').style.color='';status(message);}
+$('start').onclick=()=>{
+ if(worker)return;presented=0;rateTime=performance.now();$('start').disabled=true;$('disconnect').disabled=false;status('Contacting Sony camera…');
+ const session=new Worker(new URL('./stream-worker.js',import.meta.url),{type:'module'});worker=session;
+ session.onerror=()=>{if(worker===session)stop('The video worker stopped. Refresh this page and reconnect.');};
+ session.onmessage=({data})=>{
+ if(worker!==session){data.image?.close();return;}
+ if(data.type==='connected'){$('af').disabled=!data.af;$('dot').style.color='#7dd39b';status('Live · AF uses the camera’s selected focus area');}
+ if(data.type==='error'){stop(data.message);return;}
+ if(data.type==='frame'){
+ const image=data.image;const changed=canvas.width!==image.width||canvas.height!==image.height;
+ if(changed){canvas.width=image.width;canvas.height=image.height;}
+ ctx.drawImage(image,0,0);image.close();presented++;
+ if(!hasFrame){hasFrame=true;canvas.style.display='block';$('empty').hidden=true;overlays();layout();}
+ if(data.bins&&showHistogram){const peak=Math.max(...data.bins,1);hc.clearRect(0,0,256,100);hc.fillStyle='#e6e9e7';data.bins.forEach((n,i)=>hc.fillRect(i*4,100-n/peak*100,4,n/peak*100));}
+ session.postMessage({type:'ack'});
+ }
+ if(data.type==='rates'){const now=performance.now(),fps=Math.round(presented/((now-rateTime)/1000));presented=0;rateTime=now;$('fps').textContent=`LIVE · ${fps} FPS`;$('rates').textContent=`Incoming: ${data.incoming} fps · Presented: ${fps} fps · Data: ${data.kbps} KB/s · Decode: ${data.decodeMs} ms`;}
+ };
+ session.postMessage({type:'start',url:helper+'/live',histogram:showHistogram});
+};
+$('disconnect').onclick=()=>stop();
+$('gridButton').onclick=()=>{showGrid=!showGrid;$('gridButton').setAttribute('aria-pressed',showGrid);overlays();layout();};
+$('histButton').onclick=()=>{showHistogram=!showHistogram;$('histButton').setAttribute('aria-pressed',showHistogram);overlays();};
+$('full').onclick=()=>{$('monitor').requestFullscreen().catch(e=>status(e.message));};
+$('af').onclick=async()=>{const session=worker;$('af').disabled=true;status('Requesting autofocus…');try{const r=await fetch(helper+'/af',{targetAddressSpace:'loopback',method:'POST'});if(!r.ok)throw Error(await r.text());if(worker===session)status('AF request complete · Check image sharpness');}catch(e){if(worker===session)status(e.message);}finally{if(worker&&worker===session)$('af').disabled=false;}};
+window.addEventListener('pagehide',()=>worker?.terminate());
