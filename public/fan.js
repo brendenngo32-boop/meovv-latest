@@ -21,7 +21,10 @@ const members = {
   }
 };
 
-const views = ['home', 'members', 'profile'].map(id => document.getElementById(id));
+const panel = document.getElementById('member-panel');
+const membersView = document.getElementById('members-view');
+const profileView = document.getElementById('profile-view');
+const openProfiles = document.querySelector('.hero .button');
 const portrait = document.getElementById('portrait');
 const watch = document.getElementById('watch');
 let activeView;
@@ -30,8 +33,19 @@ let selectedMember;
 function render(moveFocus = false) {
   const route = location.hash.slice(1);
   const member = Object.hasOwn(members, route) ? members[route] : null;
-  const nextView = views[member ? 2 : route === 'members' ? 1 : 0];
-  const returnCard = nextView === views[1] && selectedMember
+  const nextView = member ? profileView : membersView;
+  if (!member && route !== 'members') {
+    if (panel.open) {
+      panel.close();
+      openProfiles.focus({ preventScroll: true });
+    }
+    document.title = 'MEOVV | Fan Site';
+    activeView = null;
+    selectedMember = null;
+    return;
+  }
+
+  const returnCard = nextView === membersView && selectedMember
     ? nextView.querySelector(`[href="#${selectedMember}"]`)
     : null;
 
@@ -51,23 +65,41 @@ function render(moveFocus = false) {
     watch.textContent = 'Find debut trailer';
   }
 
-  for (const view of views) view.hidden = view !== nextView;
+  membersView.hidden = nextView !== membersView;
+  profileView.hidden = nextView !== profileView;
   const heading = nextView.querySelector('h1');
-  document.title = member ? `${member.name} | MEOVV` : nextView === views[1] ? 'Meet MEOVV' : 'MEOVV | Fan Site';
-  if (moveFocus) {
-    window.scrollTo(0, 0);
+  panel.setAttribute('aria-labelledby', heading.id);
+  document.title = member ? `${member.name} | MEOVV` : 'Meet MEOVV';
+
+  const opening = !panel.open;
+  if (opening) panel.showModal();
+  if (opening || moveFocus) {
+    panel.scrollTop = 0;
     (returnCard || heading).focus({ preventScroll: true });
+    if (returnCard) returnCard.scrollIntoView({ block: 'nearest' });
   }
-  if ((activeView !== nextView || selectedMember !== (member ? route : null))
+  if (!opening && (activeView !== nextView || selectedMember !== (member ? route : null))
       && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     nextView.animate(
-      [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 320, easing: 'ease-out' }
+      [{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 280, easing: 'ease-out' }
     );
   }
   activeView = nextView;
   selectedMember = member ? route : null;
 }
 
+function closeProfiles() {
+  location.hash = '';
+}
+
+panel.querySelector('.close-panel').addEventListener('click', closeProfiles);
+panel.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeProfiles();
+});
+panel.addEventListener('click', event => {
+  if (event.target === panel && event.clientX < panel.getBoundingClientRect().left) closeProfiles();
+});
 render();
 window.addEventListener('hashchange', () => render(true));

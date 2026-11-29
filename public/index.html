@@ -5,22 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Meet Sooin, Gawon, Anna, Narin and Ella on an independent MEOVV fan site.">
   <title>MEOVV | Fan Site</title>
-  <link rel="stylesheet" href="fan.css?v=2">
-  <script src="fan.js?v=2" defer></script>
+  <link rel="stylesheet" href="fan.css?v=3">
+  <script src="fan.js?v=3" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="home-link" href="#" aria-label="MEOVV home"><img class="brand" src="fan-assets/meovv.svg" alt="MEOVV"></a>
     <nav aria-label="Main navigation"><a href="latest.html">Latest video</a></nav>
   </header>
   <main>
     <section class="hero" id="home" aria-labelledby="home-title">
       <div class="hero-content">
         <h1 id="home-title" tabindex="-1"><img src="fan-assets/meovv.svg" alt="MEOVV"></h1>
-        <a class="button" href="#members">Get To Know MEOVV</a>
+        <a class="button" href="#members" aria-haspopup="dialog">Get To Know MEOVV</a>
       </div>
     </section>
-    <section class="members content" id="members" aria-labelledby="members-title">
+  </main>
+  <dialog class="member-panel" id="member-panel" aria-labelledby="members-title">
+    <button class="close-panel" type="button" aria-label="Close profiles">×</button>
+    <section class="members content" id="members-view" aria-labelledby="members-title">
       <h1 id="members-title" tabindex="-1">Meet MEOVV</h1>
       <p class="intro">MEOVV debuted with “MEOW” on September 6, 2024.</p>
       <div class="cards">
@@ -30,9 +32,8 @@
         <a class="card" href="#narin"><img src="fan-assets/narin.jpg" alt=""><span>Narin <small lang="ko">나린</small></span></a>
         <a class="card" href="#ella"><img src="fan-assets/ella.jpg" alt=""><span>Ella <small lang="ko">엘라</small></span></a>
       </div>
-      <noscript>Enable JavaScript to open the individual profiles.</noscript>
     </section>
-    <section class="content profile" id="profile" aria-labelledby="profile-title" hidden>
+    <section class="content profile" id="profile-view" aria-labelledby="profile-title" hidden>
       <a class="back" href="#members">All members</a>
       <div class="profile-grid">
         <img class="portrait" id="portrait" alt="">
@@ -49,7 +50,7 @@
         </div>
       </div>
     </section>
-  </main>
+  </dialog>
   <footer>
     <span>Unofficial MEOVV fan site</span>
     <div><a href="https://www.melon.com/artist/timeline.htm?artistId=3893541">Member photos</a><a href="https://world.kbs.co.kr/service/contents_view.htm?board_seq=458339&amp;lang=j&amp;menu_cate=artist">Profile source</a></div>

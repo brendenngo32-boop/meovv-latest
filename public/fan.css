@@ -24,8 +24,6 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
 }
 .site-header { border-bottom: 1px solid var(--line); }
 .site-header nav { margin-inline-start: auto; }
-body:has(.hero:not([hidden])) .home-link { display: none; }
-.brand { display: block; width: 84px; }
 nav, footer div { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; }
 nav a { font-size: .9rem; text-decoration: none; }
 nav a:hover, footer a:hover, .watch:hover, .back:hover { color: var(--accent); }
@@ -109,4 +107,53 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85r
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
+}
+
+html:has(.member-panel[open]) { overflow: hidden; }
+.member-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100%, 1120px, 88vw);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: #151219;
+  color: var(--text);
+  box-shadow: -16px 0 70px #08050c80;
+}
+.member-panel[open] { animation: panel-in 480ms cubic-bezier(.2, .75, .25, 1) both; }
+.member-panel::backdrop {
+  background: #100c1a55;
+  backdrop-filter: blur(14px);
+  animation: backdrop-in 420ms ease-out both;
+}
+.close-panel {
+  position: absolute;
+  z-index: 1;
+  top: 1rem;
+  right: 1rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.65rem/1 system-ui;
+  cursor: pointer;
+}
+.close-panel:hover, .close-panel:focus-visible { border-color: var(--accent); }
+.member-panel .content { padding-top: clamp(4.5rem, 7vw, 6rem); }
+@keyframes panel-in { from { transform: translateX(100%); } }
+@keyframes backdrop-in { from { background: transparent; backdrop-filter: blur(0); } }
+@media (max-width: 760px) {
+  .member-panel { width: 94%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .member-panel[open], .member-panel::backdrop { animation: none; }
 }
