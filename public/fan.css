@@ -144,7 +144,7 @@ html:has(.member-overlay[open]) { overflow: hidden; }
 .close-panel { position: fixed; z-index: 4; top: 1rem; right: 1rem; }
 .close-panel:hover, .close-panel:focus-visible,
 .carousel-controls button:hover, .carousel-controls button:focus-visible { border-color: var(--accent); }
-.member-overlay .content { padding-block: 4.5rem 2rem; }
+.member-overlay .content { grid-area: 1 / 1; padding-block: 4.5rem 2rem; }
 .members { text-align: center; }
 .members h1 { font-size: clamp(2.4rem, 6vw, 4.75rem); }
 .carousel { touch-action: pan-y pinch-zoom; }

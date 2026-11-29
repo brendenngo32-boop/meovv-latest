@@ -34,6 +34,7 @@ let current = 0;
 let touchStart;
 let activeView;
 let selectedMember;
+let viewAnimations = [];
 
 function selectCard(index, moveFocus = false) {
   current = (index + cards.length) % cards.length;
@@ -50,6 +51,8 @@ function selectCard(index, moveFocus = false) {
 }
 
 function render(moveFocus = false) {
+  for (const animation of viewAnimations) animation.cancel();
+  viewAnimations = [];
   const route = location.hash.slice(1);
   const member = Object.hasOwn(members, route) ? members[route] : null;
   const nextView = member ? profileView : membersView;
@@ -85,25 +88,40 @@ function render(moveFocus = false) {
     watch.textContent = 'Find debut trailer';
   }
 
-  membersView.hidden = nextView !== membersView;
-  profileView.hidden = nextView !== profileView;
+  const opening = !overlay.open;
+  const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const outgoing = animate && !opening && activeView !== nextView ? activeView : null;
+  for (const view of [membersView, profileView]) {
+    view.hidden = view !== nextView && view !== outgoing;
+    view.inert = view !== nextView;
+  }
   const heading = nextView.querySelector('h1');
   overlay.setAttribute('aria-labelledby', heading.id);
   document.title = member ? `${member.name} | MEOVV` : 'Meet MEOVV';
 
-  const opening = !overlay.open;
   if (opening) overlay.showModal();
   if (opening || moveFocus) {
     overlay.scrollTop = 0;
     (returnCard || heading).focus({ preventScroll: true });
   }
-  if ((opening || activeView !== nextView || selectedMember !== (member ? route : null))
-      && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    nextView.animate(
-      [{ opacity: 0, transform: opening ? 'translateX(85vw)' : 'translateX(28px)' },
-        { opacity: 1, transform: 'none' }],
-      { duration: opening ? 480 : 280, easing: 'cubic-bezier(.2, .75, .25, 1)' }
+  if (outgoing) {
+    const fadeOut = outgoing.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.98)' }],
+      { duration: 260, easing: 'ease-out', fill: 'forwards' }
     );
+    fadeOut.onfinish = () => {
+      outgoing.hidden = true;
+      fadeOut.cancel();
+    };
+    viewAnimations.push(fadeOut);
+  }
+
+  if (animate && (opening || outgoing || selectedMember !== (member ? route : null))) {
+    const entrance = opening ? 'translateX(85vw)' : 'translateY(12px) scale(.985)';
+    viewAnimations.push(nextView.animate(
+      [{ opacity: 0, transform: entrance }, { opacity: 1, transform: 'none' }],
+      { duration: 480, easing: 'cubic-bezier(.22, .61, .36, 1)' }
+    ));
   }
   activeView = nextView;
   selectedMember = member ? route : null;
