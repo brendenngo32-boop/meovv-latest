@@ -21,22 +21,41 @@ const members = {
   }
 };
 
-const panel = document.getElementById('member-panel');
+const overlay = document.getElementById('member-overlay');
 const membersView = document.getElementById('members-view');
 const profileView = document.getElementById('profile-view');
 const openProfiles = document.querySelector('.hero .button');
 const portrait = document.getElementById('portrait');
 const watch = document.getElementById('watch');
+const carousel = membersView.querySelector('.carousel');
+const cards = [...carousel.querySelectorAll('.card')];
+const position = carousel.querySelector('.carousel-position');
+let current = 0;
+let touchStart;
 let activeView;
 let selectedMember;
+
+function selectCard(index, moveFocus = false) {
+  current = (index + cards.length) % cards.length;
+  for (const [cardIndex, card] of cards.entries()) {
+    let offset = (cardIndex - current + cards.length) % cards.length;
+    if (offset > Math.floor(cards.length / 2)) offset -= cards.length;
+    card.dataset.offset = offset;
+    card.tabIndex = offset === 0 ? 0 : -1;
+    card.inert = Math.abs(offset) > 1;
+  }
+  const name = members[cards[current].hash.slice(1)].name;
+  position.textContent = `${name} · ${current + 1} of ${cards.length}`;
+  if (moveFocus) cards[current].focus({ preventScroll: true });
+}
 
 function render(moveFocus = false) {
   const route = location.hash.slice(1);
   const member = Object.hasOwn(members, route) ? members[route] : null;
   const nextView = member ? profileView : membersView;
   if (!member && route !== 'members') {
-    if (panel.open) {
-      panel.close();
+    if (overlay.open) {
+      overlay.close();
       openProfiles.focus({ preventScroll: true });
     }
     document.title = 'MEOVV | Fan Site';
@@ -50,6 +69,7 @@ function render(moveFocus = false) {
     : null;
 
   if (member) {
+    selectCard(cards.findIndex(card => card.hash === location.hash));
     portrait.src = `fan-assets/${route}.jpg`;
     portrait.alt = `Portrait of ${member.name}`;
     const fields = {
@@ -68,21 +88,21 @@ function render(moveFocus = false) {
   membersView.hidden = nextView !== membersView;
   profileView.hidden = nextView !== profileView;
   const heading = nextView.querySelector('h1');
-  panel.setAttribute('aria-labelledby', heading.id);
+  overlay.setAttribute('aria-labelledby', heading.id);
   document.title = member ? `${member.name} | MEOVV` : 'Meet MEOVV';
 
-  const opening = !panel.open;
-  if (opening) panel.showModal();
+  const opening = !overlay.open;
+  if (opening) overlay.showModal();
   if (opening || moveFocus) {
-    panel.scrollTop = 0;
+    overlay.scrollTop = 0;
     (returnCard || heading).focus({ preventScroll: true });
-    if (returnCard) returnCard.scrollIntoView({ block: 'nearest' });
   }
-  if (!opening && (activeView !== nextView || selectedMember !== (member ? route : null))
+  if ((opening || activeView !== nextView || selectedMember !== (member ? route : null))
       && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     nextView.animate(
-      [{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 280, easing: 'ease-out' }
+      [{ opacity: 0, transform: opening ? 'translateX(85vw)' : 'translateX(28px)' },
+        { opacity: 1, transform: 'none' }],
+      { duration: opening ? 480 : 280, easing: 'cubic-bezier(.2, .75, .25, 1)' }
     );
   }
   activeView = nextView;
@@ -93,13 +113,37 @@ function closeProfiles() {
   location.hash = '';
 }
 
-panel.querySelector('.close-panel').addEventListener('click', closeProfiles);
-panel.addEventListener('cancel', event => {
+overlay.querySelector('.close-panel').addEventListener('click', closeProfiles);
+overlay.addEventListener('cancel', event => {
   event.preventDefault();
   closeProfiles();
 });
-panel.addEventListener('click', event => {
-  if (event.target === panel && event.clientX < panel.getBoundingClientRect().left) closeProfiles();
+overlay.addEventListener('click', event => {
+  if (event.target === overlay) closeProfiles();
 });
+carousel.querySelector('.previous').addEventListener('click', () => selectCard(current - 1));
+carousel.querySelector('.next').addEventListener('click', () => selectCard(current + 1));
+carousel.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  selectCard(current + (event.key === 'ArrowRight' ? 1 : -1), true);
+});
+carousel.addEventListener('touchstart', event => {
+  const touch = event.changedTouches[0];
+  touchStart = { x: touch.clientX, y: touch.clientY };
+}, { passive: true });
+carousel.addEventListener('touchcancel', () => { touchStart = null; });
+carousel.addEventListener('touchend', event => {
+  if (!touchStart) return;
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - touchStart.x;
+  const dy = touch.clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+    if (event.cancelable) event.preventDefault();
+    selectCard(current + (dx < 0 ? 1 : -1));
+  }
+});
+selectCard(0);
 render();
 window.addEventListener('hashchange', () => render(true));
