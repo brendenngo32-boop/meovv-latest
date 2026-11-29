@@ -1,7 +1,7 @@
 const members = {
   sooin: {
     name: 'Sooin', korean: '수인', full: 'Kim Sooin', birthday: 'April 12, 2005', birthplace: 'South Korea',
-    bio: 'Sooin was introduced in August 2024 through her own MEOVV debut trailer, ahead of her first release with the group, “MEOW.”'
+    bio: 'Sooin was introduced in August 2024 through her own debut trailer.'
   },
   gawon: {
     name: 'Gawon', korean: '가원', full: 'Lee Gawon', birthday: 'April 27, 2005', birthplace: 'United States',
@@ -9,7 +9,7 @@ const members = {
   },
   anna: {
     name: 'Anna', korean: '안나', full: 'Anna Tanaka', birthday: 'November 17, 2005', birthplace: 'Japan',
-    bio: 'Anna is from Japan and performs with MEOVV on tracks including the group’s debut single “MEOW” and its 2026 single “GO HARD.”'
+    bio: 'Anna has vocal credits on “GO HARD,” released in October 2026.'
   },
   narin: {
     name: 'Narin', korean: '나린', full: 'Na Rin', birthday: 'August 15, 2007', birthplace: 'South Korea',
@@ -48,7 +48,7 @@ function render(moveFocus = false) {
     }
     watch.href = 'https://www.youtube.com/@MEOVV_OFFICIAL/search?query='
       + encodeURIComponent(`MEOVV ${member.name} trailer`);
-    watch.textContent = `Find ${member.name}’s debut trailer`;
+    watch.textContent = 'Find debut trailer';
   }
 
   for (const view of views) view.hidden = view !== nextView;

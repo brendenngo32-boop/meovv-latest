@@ -23,6 +23,8 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
   padding: 1.25rem clamp(1.25rem, 5vw, 5rem);
 }
 .site-header { border-bottom: 1px solid var(--line); }
+.site-header nav { margin-inline-start: auto; }
+body:has(.hero:not([hidden])) .home-link { display: none; }
 .brand { display: block; width: 84px; }
 nav, footer div { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; }
 nav a { font-size: .9rem; text-decoration: none; }
