@@ -1,0 +1,53 @@
+{
+  "members": {
+    "sooin": {
+      "name": "Sooin",
+      "korean": "수인",
+      "full": "Kim Sooin",
+      "birthday": "April 12, 2005",
+      "birthplace": "South Korea",
+      "bio": "Sooin was introduced in August 2024 through her own debut trailer.",
+      "image": "fan-assets/sooin.jpg"
+    },
+    "gawon": {
+      "name": "Gawon",
+      "korean": "가원",
+      "full": "Lee Gawon",
+      "birthday": "April 27, 2005",
+      "birthplace": "United States",
+      "bio": "Gawon has contributed lyrics to MEOVV’s music, with credits on “BURNING UP” and “GO HARD.”",
+      "image": "fan-assets/gawon.jpg"
+    },
+    "anna": {
+      "name": "Anna",
+      "korean": "안나",
+      "full": "Anna Tanaka",
+      "birthday": "November 17, 2005",
+      "birthplace": "Japan",
+      "bio": "Anna has vocal credits on “GO HARD,” released in October 2026.",
+      "image": "fan-assets/anna.jpg"
+    },
+    "narin": {
+      "name": "Narin",
+      "korean": "나린",
+      "full": "Na Rin",
+      "birthday": "August 15, 2007",
+      "birthplace": "South Korea",
+      "bio": "Narin has both vocal and songwriting credits on “GO HARD.” She also contributed lyrics to “BURNING UP.”",
+      "image": "fan-assets/narin.jpg"
+    },
+    "ella": {
+      "name": "Ella",
+      "korean": "엘라",
+      "full": "Ella McKenzie Gross",
+      "birthday": "December 1, 2008",
+      "birthplace": "United States",
+      "bio": "Ella worked as a model and actor before becoming the first member announced for MEOVV in August 2024. She is the youngest member.",
+      "image": "fan-assets/ella.jpg"
+    }
+  },
+  "backgrounds": {
+    "desktop": "fan-assets/group.jpg",
+    "mobile": ""
+  }
+}

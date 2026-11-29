@@ -1,25 +1,4 @@
-const members = {
-  sooin: {
-    name: 'Sooin', korean: '수인', full: 'Kim Sooin', birthday: 'April 12, 2005', birthplace: 'South Korea',
-    bio: 'Sooin was introduced in August 2024 through her own debut trailer.'
-  },
-  gawon: {
-    name: 'Gawon', korean: '가원', full: 'Lee Gawon', birthday: 'April 27, 2005', birthplace: 'United States',
-    bio: 'Gawon has contributed lyrics to MEOVV’s music, with credits on “BURNING UP” and “GO HARD.”'
-  },
-  anna: {
-    name: 'Anna', korean: '안나', full: 'Anna Tanaka', birthday: 'November 17, 2005', birthplace: 'Japan',
-    bio: 'Anna has vocal credits on “GO HARD,” released in October 2026.'
-  },
-  narin: {
-    name: 'Narin', korean: '나린', full: 'Na Rin', birthday: 'August 15, 2007', birthplace: 'South Korea',
-    bio: 'Narin has both vocal and songwriting credits on “GO HARD.” She also contributed lyrics to “BURNING UP.”'
-  },
-  ella: {
-    name: 'Ella', korean: '엘라', full: 'Ella McKenzie Gross', birthday: 'December 1, 2008', birthplace: 'United States',
-    bio: 'Ella worked as a model and actor before becoming the first member announced for MEOVV in August 2024. She is the youngest member.'
-  }
-};
+const { members, backgrounds } = window.fanContent;
 
 const overlay = document.getElementById('member-overlay');
 const membersView = document.getElementById('members-view');
@@ -73,7 +52,7 @@ function render(moveFocus = false) {
 
   if (member) {
     selectCard(cards.findIndex(card => card.hash === location.hash));
-    portrait.src = `fan-assets/${route}.jpg`;
+    portrait.src = member.image;
     portrait.alt = `Portrait of ${member.name}`;
     const fields = {
       'profile-title': member.name, 'stage-name': member.korean,
@@ -162,6 +141,15 @@ carousel.addEventListener('touchend', event => {
     selectCard(current + (dx < 0 ? 1 : -1));
   }
 });
+const hero = document.getElementById('home');
+hero.style.setProperty('--hero-photo', `url("${backgrounds.desktop}")`);
+if (backgrounds.mobile) hero.style.setProperty('--hero-photo-mobile', `url("${backgrounds.mobile}")`);
+for (const card of cards) {
+  const member = members[card.hash.slice(1)];
+  card.querySelector('img').src = member.image;
+  card.querySelector('span').firstChild.textContent = member.name + ' ';
+  card.querySelector('small').textContent = member.korean;
+}
 selectCard(0);
 render();
 window.addEventListener('hashchange', () => render(true));

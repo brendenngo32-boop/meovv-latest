@@ -14,3 +14,7 @@ Independent fan page; not affiliated with MEOVV or THEBLACKLABEL.
 
 
 Shorts are excluded using the feed's canonical video links: only YouTube watch URLs are accepted. If the feed contains only Shorts, the build stops and keeps the last successful regular-video deployment.
+
+## Site editor
+
+Open `https://meovv.lol/editor/` to edit member details and choose new portraits or desktop and mobile homepage backgrounds. The editor previews and resizes uploaded images locally. Publishing uses a fine-grained GitHub token with Contents read and write access to this repository. It commits `fan-content.json` to `main`, where the existing Pages workflow builds and deploys the update. The token stays in the current page and is cleared after a save.

@@ -33,7 +33,7 @@ nav a:hover, footer a:hover, .watch:hover, .back:hover { color: var(--accent); }
   position: relative;
   isolation: isolate;
   min-height: max(440px, calc(100svh - 125px));
-  background: #252132 url("fan-assets/group.jpg") center 42% / cover no-repeat;
+  background: #252132 var(--hero-photo, url("fan-assets/group.jpg")) center 42% / cover no-repeat;
   padding: 3rem 1.25rem;
 }
 .hero::before {
@@ -100,7 +100,10 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85r
   footer { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 480px) {
-  .hero { min-height: max(400px, calc(100svh - 150px)); }
+  .hero {
+    min-height: max(400px, calc(100svh - 150px));
+    background-image: var(--hero-photo-mobile, var(--hero-photo, url("fan-assets/group.jpg")));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>MEOVV Site Editor</title>
+  <link rel="stylesheet" href="editor.css">
+  <script src="editor.js" defer></script>
+</head>
+<body>
+  <header><a href="../">View site</a></header>
+  <main>
+    <h1>MEOVV Site Editor</h1>
+    <p>Edit profiles and images, then publish when you’re ready.</p>
+    <form id="editor">
+      <fieldset id="settings" disabled>
+        <section aria-labelledby="member-heading">
+          <h2 id="member-heading">Member profiles</h2>
+          <label>Member <select id="member"></select></label>
+          <div class="member-layout">
+            <div class="fields">
+              <label>Stage name <input data-field="name" required maxlength="50"></label>
+              <label>Korean stage name <input data-field="korean" maxlength="50"></label>
+              <label>Full name <input data-field="full" required maxlength="90"></label>
+              <label>Birthday <input data-field="birthday" required maxlength="60"></label>
+              <label>Birthplace <input data-field="birthplace" required maxlength="90"></label>
+              <label class="wide">Bio <textarea data-field="bio" rows="5" required maxlength="2000"></textarea></label>
+            </div>
+            <div class="image-control" data-image="portrait">
+              <img alt="Member portrait preview" width="500" height="500">
+              <label>Replace portrait <input type="file" accept="image/*"></label>
+              <button type="button">Restore original portrait</button>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="background-heading">
+          <h2 id="background-heading">Homepage background</h2>
+          <div class="backgrounds">
+            <div class="image-control" data-image="desktop">
+              <img alt="Desktop background preview" width="600" height="338">
+              <label>Replace desktop background <input type="file" accept="image/*"></label>
+              <button type="button">Restore original background</button>
+            </div>
+            <div class="image-control mobile" data-image="mobile">
+              <img alt="Mobile background preview" width="300" height="400">
+              <label>Replace mobile background <input type="file" accept="image/*"></label>
+              <button type="button">Use desktop background on mobile</button>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="publish-heading">
+          <h2 id="publish-heading">Publish changes</h2>
+          <p>Use a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained GitHub token</a> with <strong>Contents: Read and write</strong> for <strong>meovv-latest</strong>. The editor sends it only to GitHub and clears it after saving.</p>
+          <label>GitHub token <input id="token" type="password" autocomplete="off" spellcheck="false" required></label>
+          <button class="publish" type="submit">Publish changes</button>
+        </section>
+      </fieldset>
+    </form>
+    <p id="status" role="status" aria-live="polite">Loading editor…</p>
+  </main>
+</body>
+</html>

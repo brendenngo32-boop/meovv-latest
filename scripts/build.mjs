@@ -1,3 +1,4 @@
+import { buildFanContent } from './fan-content.mjs';
 import { mkdir, writeFile, copyFile, readFile, cp } from 'node:fs/promises';
 const channel = 'UCowiwt93gqGlNG4k5VDxO-w';
 const base = (process.env.SITE_URL || 'https://meovv.lol').replace(/\/$/, '');
@@ -24,13 +25,15 @@ if (!videos.length) throw new Error('No regular videos in the feed; retaining pr
   checkedAt = previous.checkedAt;
 }
 await mkdir('dist',{recursive:true});
+await cp('public/fan-assets', 'dist/fan-assets', { recursive: true });
+const fanRevision = await buildFanContent();
 for (const file of ['index.html','latest.html','fan.css','fan.js','embed.html','style.css','app.js','card.svg']) {
   const content = await readFile(`public/${file}`,'utf8');
-  await writeFile(`dist/${file}`,content.replaceAll('__SITE_URL__',base));
+  await writeFile(`dist/${file}`,content.replaceAll('__SITE_URL__',base).replaceAll('__FAN_REVISION__', fanRevision));
 }
 await writeFile('dist/latest.json',JSON.stringify({channel,checkedAt,videos},null,2));
 await writeFile('dist/.nojekyll','');
-await cp('public/fan-assets', 'dist/fan-assets', { recursive: true });
+await cp('public/editor', 'dist/editor', { recursive: true });
 await cp('public/watermark', 'dist/watermark', { recursive: true });
 console.log(`Built ${videos.length} uploads. Latest: ${videos[0].title} (${videos[0].id})`);
 

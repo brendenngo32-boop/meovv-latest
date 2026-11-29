@@ -1,0 +1,31 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #111015; color: #faf8fc; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { border-bottom: 1px solid #39323f; padding: 1rem max(1rem, calc((100% - 1080px) / 2)); }
+a { color: #e0ceff; text-underline-offset: .2em; }
+main { width: min(1080px, 100% - 2rem); margin: 2rem auto 5rem; }
+h1 { font-size: clamp(2.2rem, 5.5vw, 4rem); line-height: 1; margin: 0 0 1rem; }
+h2 { margin: 0 0 1.25rem; }
+p { line-height: 1.55; color: #ccc4d2; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+section { border: 1px solid #39323f; background: #1a161f; padding: clamp(1rem, 3vw, 2rem); border-radius: 1rem; margin: 1.25rem 0; }
+label { display: grid; gap: .4rem; max-width: 100%; font-weight: 600; }
+input, textarea, select, button { font: inherit; }
+input, textarea, select { width: 100%; min-width: 0; padding: .6rem; border: 1px solid #655b70; border-radius: .4rem; background: #141117; color: inherit; }
+textarea { resize: vertical; }
+button { border: 1px solid #655b70; padding: .55rem .85rem; border-radius: .5rem; background: #2c2434; color: inherit; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid #e0ceff; outline-offset: 3px; }
+select, #token { max-width: 420px; }
+.member-layout, .backgrounds { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.4rem; margin-top: 1.25rem; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-content: start; }
+.wide { grid-column: 1 / -1; }
+.image-control { display: grid; align-content: start; justify-items: start; gap: .7rem; }
+.image-control label { width: 100%; }
+.image-control img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: .5rem; background-color: #141117; }
+.image-control[data-image=portrait] img { aspect-ratio: 1; max-width: 270px; }
+.image-control[data-image=desktop] img { aspect-ratio: 16 / 9; }
+.mobile img { aspect-ratio: 3 / 4; width: min(100%, 14rem); }
+.publish { margin-top: 1rem; background: #ded0ff; color: #20182b; font-weight: 700; }
+#status { position: sticky; bottom: .75rem; background: #2c2434; padding: .85rem 1rem; border-radius: .5rem; }
+@media (max-width: 600px) { .member-layout, .backgrounds, .fields { grid-template-columns: 1fr; } }
