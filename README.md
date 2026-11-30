@@ -17,4 +17,4 @@ Shorts are excluded using the feed's canonical video links: only YouTube watch U
 
 ## Site editor
 
-Open `https://meovv.lol/editor/` to edit member details and choose new portraits or desktop and mobile homepage backgrounds. The editor previews and resizes uploaded images locally. Publishing uses a fine-grained GitHub token with Contents read and write access to this repository. It commits `fan-content.json` to `main`, where the existing Pages workflow builds and deploys the update. The token stays in the current page and is cleared after a save.
+Open `https://meovv.lol/editor/` to build the homepage with text, image, button and YouTube blocks. Drag blocks or use the move buttons to reorder them. The builder also edits carousel copy and member order, profiles, portraits and desktop and mobile backgrounds. The editor previews and resizes uploaded images locally. Publishing uses a fine-grained GitHub token with Contents read and write access to this repository. It commits `fan-content.json` to `main`, where the existing Pages workflow builds and deploys the update. The token stays in the current page and is cleared after a save.

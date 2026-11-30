@@ -1,4 +1,4 @@
-const { members, backgrounds } = window.fanContent;
+let members = window.fanContent.members;
 
 const overlay = document.getElementById('member-overlay');
 const membersView = document.getElementById('members-view');
@@ -7,7 +7,8 @@ const openProfiles = document.querySelector('.hero .button');
 const portrait = document.getElementById('portrait');
 const watch = document.getElementById('watch');
 const carousel = membersView.querySelector('.carousel');
-const cards = [...carousel.querySelectorAll('.card')];
+const cardsById = new Map([...carousel.querySelectorAll('.card')].map(card => [card.hash.slice(1), card]));
+let cards = [...cardsById.values()];
 const position = carousel.querySelector('.carousel-position');
 let current = 0;
 let touchStart;
@@ -38,7 +39,7 @@ function render(moveFocus = false) {
   if (!member && route !== 'members') {
     if (overlay.open) {
       overlay.close();
-      openProfiles.focus({ preventScroll: true });
+      if (openProfiles.isConnected && !openProfiles.hidden) openProfiles.focus({ preventScroll: true });
     }
     document.title = 'MEOVV | Fan Site';
     activeView = null;
@@ -142,14 +143,96 @@ carousel.addEventListener('touchend', event => {
   }
 });
 const hero = document.getElementById('home');
-hero.style.setProperty('--hero-photo', `url("${backgrounds.desktop}")`);
-if (backgrounds.mobile) hero.style.setProperty('--hero-photo-mobile', `url("${backgrounds.mobile}")`);
-for (const card of cards) {
-  const member = members[card.hash.slice(1)];
-  card.querySelector('img').src = member.image;
-  card.querySelector('span').firstChild.textContent = member.name + ' ';
-  card.querySelector('small').textContent = member.korean;
+const page = document.getElementById('page-layout');
+const footer = page.querySelector('footer');
+const preview = new URLSearchParams(location.search).has('builder') && parent !== window;
+
+function customBlock(block) {
+  const section = document.createElement('section');
+  section.className = 'page-block';
+  const title = document.createElement('h2');
+  title.textContent = block.title;
+  title.hidden = !block.title;
+  section.append(title);
+  let element;
+  if (block.type === 'text') {
+    element = document.createElement('p');
+    element.textContent = block.text;
+  } else if (block.type === 'image' && block.image) {
+    element = document.createElement('img');
+    element.src = block.image;
+    element.alt = block.alt || '';
+    element.loading = 'lazy';
+  } else if (block.type === 'button' && window.fanLink(block.url)) {
+    element = document.createElement('a');
+    element.className = 'button';
+    element.href = window.fanLink(block.url);
+    element.textContent = block.text;
+  } else if (block.type === 'video' && window.fanVideo(block.url)) {
+    element = document.createElement('iframe');
+    element.src = window.fanVideo(block.url);
+    element.title = block.title || 'YouTube video';
+    element.loading = 'lazy';
+    element.allowFullscreen = true;
+  }
+  if (element) section.append(element);
+  return section;
 }
-selectCard(0);
-render();
+
+function applyContent(config, selected = '') {
+  members = config.members;
+  const { backgrounds } = config;
+  const activeId = cards[current]?.hash.slice(1);
+  const carouselConfig = config.carousel || window.defaultCarousel();
+  cards = carouselConfig.order.map(id => cardsById.get(id));
+  for (const card of cards) {
+    const member = members[card.hash.slice(1)];
+    if (card.querySelector('img').getAttribute('src') !== member.image) card.querySelector('img').src = member.image;
+    card.querySelector('span').firstChild.textContent = member.name + ' ';
+    card.querySelector('small').textContent = member.korean;
+    carousel.querySelector('.cards').append(card);
+  }
+  document.getElementById('members-title').textContent = carouselConfig.title || 'Members';
+  const intro = document.getElementById('members-intro');
+  intro.textContent = carouselConfig.intro;
+  intro.hidden = !carouselConfig.intro;
+  hero.style.setProperty('--hero-photo', `url("${backgrounds.desktop}")`);
+  if (backgrounds.mobile) hero.style.setProperty('--hero-photo-mobile', `url("${backgrounds.mobile}")`);
+  else hero.style.removeProperty('--hero-photo-mobile');
+
+  const layout = config.layout || window.defaultFanLayout();
+  const visible = layout.filter(block => !block.hidden).map(block => {
+    let section;
+    if (block.type === 'hero') {
+      section = hero;
+      openProfiles.textContent = block.button;
+      openProfiles.hidden = !block.button;
+    } else if (block.type === 'footer') {
+      section = footer;
+      section.querySelector('span').textContent = block.text;
+    } else {
+      section = customBlock(block);
+    }
+    section.dataset.block = block.id;
+    section.classList.toggle('builder-selected', preview && selected === block.id);
+    return section;
+  });
+  page.replaceChildren(...visible);
+  selectCard(Math.max(0, cards.findIndex(card => card.hash.slice(1) === activeId)));
+  if (!preview || overlay.open || location.hash) render();
+}
+
+applyContent(window.fanContent);
+if (preview) {
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'fan-preview') return;
+    applyContent(event.data.config, event.data.selected);
+  });
+  page.addEventListener('click', event => {
+    const block = event.target.closest('[data-block]');
+    if (block) parent.postMessage({ type: 'fan-select', id: block.dataset.block }, location.origin);
+    const link = event.target.closest('a');
+    if (link && !/^#[a-z]*$/i.test(link.getAttribute('href') || '')) event.preventDefault();
+  });
+}
 window.addEventListener('hashchange', () => render(true));

@@ -5,17 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>MEOVV Site Editor</title>
-  <link rel="stylesheet" href="editor.css">
-  <script src="editor.js" defer></script>
+  <title>MEOVV Website Builder</title>
+  <link rel="stylesheet" href="editor.css?v=2">
+  <script src="../layout.js?v=1" defer></script>
+  <script src="editor.js?v=2" defer></script>
 </head>
 <body>
   <header><a href="../">View site</a></header>
   <main>
-    <h1>MEOVV Site Editor</h1>
-    <p>Edit profiles and images, then publish when you’re ready.</p>
+    <h1>MEOVV Website Builder</h1>
+    <p>Build your homepage, preview your edits, and publish when you’re ready.</p>
     <form id="editor">
       <fieldset id="settings" disabled>
+        <section aria-labelledby="layout-heading">
+          <h2 id="layout-heading">Homepage layout</h2>
+          <div class="builder">
+            <div class="builder-sidebar">
+              <label>Add a block
+                <select id="block-types">
+                  <option value="text">Text</option>
+                  <option value="image">Image</option>
+                  <option value="button">Button</option>
+                  <option value="video">YouTube video</option>
+                  <option value="hero">Homepage banner</option>
+                  <option value="footer">Footer</option>
+                </select>
+              </label>
+              <button id="add-block" type="button">Add block</button>
+              <ol id="block-list" aria-label="Homepage blocks"></ol>
+              <div id="block-fields"></div>
+            </div>
+            <div class="preview-pane">
+              <div class="preview-tools">
+                <strong>Live preview</strong>
+                <label class="device"><input type="checkbox" id="mobile-preview"> Mobile</label>
+              </div>
+              <iframe id="preview" src="../?builder=1" title="Live homepage preview"></iframe>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="carousel-heading">
+          <h2 id="carousel-heading">Member carousel</h2>
+          <div class="fields">
+            <label>Heading <input id="carousel-title" maxlength="100"></label>
+            <label>Intro <input id="carousel-intro" maxlength="300"></label>
+          </div>
+          <ol id="member-order" aria-label="Carousel member order"></ol>
+        </section>
         <section aria-labelledby="member-heading">
           <h2 id="member-heading">Member profiles</h2>
           <label>Member <select id="member"></select></label>

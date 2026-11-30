@@ -22,6 +22,11 @@ export async function buildFanContent() {
   }
   site.backgrounds.desktop = await image(site.backgrounds.desktop, 'desktop', 'fan-assets/group.jpg');
   site.backgrounds.mobile = await image(site.backgrounds.mobile, 'mobile', '');
+  for (const block of site.layout || []) {
+    if (block.type !== 'image' || !block.image) continue;
+    if (!/^[a-z0-9-]+$/.test(block.id)) throw new Error('Invalid block ID');
+    block.image = await image(block.image, block.id, '');
+  }
   await writeFile('dist/fan-content.js', 'window.fanContent = ' + JSON.stringify(site) + ';\n');
   await writeFile('dist/editor-content.json', source);
   return revision;

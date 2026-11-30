@@ -5,24 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Meet Sooin, Gawon, Anna, Narin and Ella on an independent MEOVV fan site.">
   <title>MEOVV | Fan Site</title>
-  <link rel="stylesheet" href="fan.css?v=9">
+  <link rel="stylesheet" href="fan.css?v=10">
   <script src="fan-content.js?v=__FAN_REVISION__" defer></script>
-  <script src="fan.js?v=6" defer></script>
+  <script src="layout.js?v=1" defer></script>
+  <script src="fan.js?v=7" defer></script>
 </head>
 <body>
-  <main>
+  <main id="page-layout">
     <section class="hero" id="home" aria-labelledby="home-title">
       <div class="hero-content">
         <h1 id="home-title" tabindex="-1"><img src="fan-assets/meovv.svg" alt="MEOVV"></h1>
         <a class="button" href="#members" aria-haspopup="dialog">Get To Know MEOVV</a>
       </div>
     </section>
+  <footer>
+    <span>Unofficial MEOVV fan site</span>
+  </footer>
   </main>
   <dialog class="member-overlay" id="member-overlay" aria-labelledby="members-title">
     <button class="close-panel" type="button" aria-label="Close profiles">×</button>
     <section class="members content" id="members-view" aria-labelledby="members-title">
       <h1 id="members-title" tabindex="-1">Meet MEOVV</h1>
-      <p class="intro">MEOVV debuted with “MEOW” on September 6, 2024.</p>
+      <p class="intro" id="members-intro">MEOVV debuted with “MEOW” on September 6, 2024.</p>
       <div class="carousel" aria-label="Member carousel">
         <div class="cards">
         <a class="card" href="#sooin"><img src="fan-assets/sooin.jpg" alt=""><span>Sooin <small lang="ko">수인</small></span></a>
@@ -56,8 +60,5 @@
       </div>
     </section>
   </dialog>
-  <footer>
-    <span>Unofficial MEOVV fan site</span>
-  </footer>
 </body>
 </html>
