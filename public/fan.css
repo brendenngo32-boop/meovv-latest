@@ -22,8 +22,7 @@ footer {
   gap: 1rem;
   padding: 1.25rem clamp(1.25rem, 5vw, 5rem);
 }
-footer div { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; }
-footer a:hover, .watch:hover, .back:hover { color: var(--accent); }
+.watch:hover, .back:hover { color: var(--accent); }
 .hero {
   display: grid;
   place-items: center;
@@ -94,11 +93,10 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85r
 @media (max-width: 760px) {
   .profile-grid { grid-template-columns: 1fr; }
   .portrait { max-width: 420px; }
-  footer { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 480px) {
   .hero {
-    min-height: max(400px, calc(100svh - 90px));
+    min-height: max(400px, calc(100svh - 65px));
     background-image: var(--hero-photo-mobile, var(--hero-photo, url("fan-assets/group.jpg")));
   }
 }
