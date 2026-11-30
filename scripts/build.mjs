@@ -31,6 +31,7 @@ const latestVideo = videos[0];
 const escapeAttribute = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
   .replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 await copyFile('public/card.png', 'dist/card.png');
+await copyFile('public/home-card.jpg', 'dist/home-card.jpg');
 await copyFile('public/robots.txt', 'dist/robots.txt');
 for (const file of ['index.html','latest.html','fan.css','fan.js','layout.js','releases.js','discography.js','embed.html','style.css','app.js','card.svg']) {
   const content = await readFile(`public/${file}`,'utf8');

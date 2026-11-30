@@ -8,7 +8,7 @@ The GitHub Actions workflow runs on push, manual dispatch, and every 30 minutes 
 
 Run `npm run build` with Node 22+, then serve `dist` over HTTP. `SITE_URL` controls absolute card URLs.
 
-Both the homepage and `latest.html` advertise the X Player Card. `embed.html` loads the newest built video into a YouTube iframe whenever opened. An already-playing video is not interrupted when a newer upload arrives. X Player Card metadata points at the stable embed page and uses a permanent thumbnail. X's card acceptance, nested YouTube playback, and mobile behavior require testing on X; they are not guaranteed. Videos with embedding restrictions can be opened using Watch on YouTube.
+The homepage shares a large image preview. The `latest.html` page advertises the X Player Card. `embed.html` loads the newest built video into a YouTube iframe whenever opened. An already-playing video is not interrupted when a newer upload arrives. X Player Card metadata points at the stable embed page and uses a permanent thumbnail. X's card acceptance, nested YouTube playback, and mobile behavior require testing on X; they are not guaranteed. Videos with embedding restrictions can be opened using Watch on YouTube.
 
 Independent fan page; not affiliated with MEOVV or THEBLACKLABEL.
 
