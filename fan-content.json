@@ -49,5 +49,28 @@
   "backgrounds": {
     "desktop": "fan-assets/group.jpg",
     "mobile": ""
+  },
+  "layout": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "button": "Get To Know MEOVV"
+    },
+    {
+      "id": "footer",
+      "type": "footer",
+      "text": "Unofficial MEOVV fan site"
+    }
+  ],
+  "carousel": {
+    "title": "Meet MEOVV",
+    "intro": "MEOVV debuted on September 6, 2024.",
+    "order": [
+      "sooin",
+      "gawon",
+      "anna",
+      "narin",
+      "ella"
+    ]
   }
 }
