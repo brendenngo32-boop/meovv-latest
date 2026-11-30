@@ -211,7 +211,7 @@ function applyContent(config, selected = '') {
       section = footer;
       section.querySelector('span').textContent = block.text;
     } else {
-      section = customBlock(block);
+      section = block.type === 'discography' ? window.renderDiscography(block) : customBlock(block);
     }
     section.dataset.block = block.id;
     section.classList.toggle('builder-selected', preview && selected === block.id);
@@ -230,7 +230,7 @@ if (preview) {
   });
   page.addEventListener('click', event => {
     const block = event.target.closest('[data-block]');
-    if (block) parent.postMessage({ type: 'fan-select', id: block.dataset.block }, location.origin);
+    if (block && !event.target.closest('.release-tile')) parent.postMessage({ type: 'fan-select', id: block.dataset.block }, location.origin);
     const link = event.target.closest('a');
     if (link && !/^#[a-z]*$/i.test(link.getAttribute('href') || '')) event.preventDefault();
   });

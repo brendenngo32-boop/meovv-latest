@@ -1,5 +1,6 @@
 window.defaultFanLayout = () => [
   { id: 'hero', type: 'hero', button: 'Get To Know MEOVV' },
+  { id: 'discography', type: 'discography', title: 'Discography' },
   { id: 'footer', type: 'footer', text: 'Unofficial MEOVV fan site' }
 ];
 
