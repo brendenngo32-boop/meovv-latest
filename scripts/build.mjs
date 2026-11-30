@@ -27,9 +27,17 @@ if (!videos.length) throw new Error('No regular videos in the feed; retaining pr
 await mkdir('dist',{recursive:true});
 await cp('public/fan-assets', 'dist/fan-assets', { recursive: true });
 const fanRevision = await buildFanContent();
+const latestVideo = videos[0];
+const escapeAttribute = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  .replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+await copyFile('public/card.png', 'dist/card.png');
+await copyFile('public/robots.txt', 'dist/robots.txt');
 for (const file of ['index.html','latest.html','fan.css','fan.js','layout.js','releases.js','discography.js','embed.html','style.css','app.js','card.svg']) {
   const content = await readFile(`public/${file}`,'utf8');
-  await writeFile(`dist/${file}`,content.replaceAll('__SITE_URL__',base).replaceAll('__FAN_REVISION__', fanRevision));
+  await writeFile(`dist/${file}`,content.replaceAll('__SITE_URL__', base)
+    .replaceAll('__FAN_REVISION__', fanRevision)
+    .replaceAll('__LATEST_VIDEO_ID__', latestVideo.id)
+    .replaceAll('__LATEST_VIDEO_TITLE__', () => escapeAttribute(latestVideo.title)));
 }
 await writeFile('dist/latest.json',JSON.stringify({channel,checkedAt,videos},null,2));
 await writeFile('dist/.nojekyll','');
