@@ -15,24 +15,21 @@ body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
 a { color: inherit; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
-.site-header, footer {
+footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 1.25rem clamp(1.25rem, 5vw, 5rem);
 }
-.site-header { border-bottom: 1px solid var(--line); }
-.site-header nav { margin-inline-start: auto; }
-nav, footer div { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; }
-nav a { font-size: .9rem; text-decoration: none; }
-nav a:hover, footer a:hover, .watch:hover, .back:hover { color: var(--accent); }
+footer div { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; }
+footer a:hover, .watch:hover, .back:hover { color: var(--accent); }
 .hero {
   display: grid;
   place-items: center;
   position: relative;
   isolation: isolate;
-  min-height: max(440px, calc(100svh - 125px));
+  min-height: max(440px, calc(100svh - 65px));
   background: #252132 var(--hero-photo, url("fan-assets/group.jpg")) center 42% / cover no-repeat;
   padding: 3rem 1.25rem;
 }
@@ -101,7 +98,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85r
 }
 @media (max-width: 480px) {
   .hero {
-    min-height: max(400px, calc(100svh - 150px));
+    min-height: max(400px, calc(100svh - 90px));
     background-image: var(--hero-photo-mobile, var(--hero-photo, url("fan-assets/group.jpg")));
   }
 }
