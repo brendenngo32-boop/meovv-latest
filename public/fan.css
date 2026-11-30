@@ -92,7 +92,7 @@ dl { margin: 1.5rem 0; border-top: 1px solid var(--line); }
 dl div { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
 dt { color: var(--muted); }
 dd { margin: 0; }
-.bio { line-height: 1.65; }
+.bio { line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 @media (max-width: 760px) {
   .profile-grid { grid-template-columns: 1fr; }
