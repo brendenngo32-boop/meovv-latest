@@ -17,12 +17,12 @@
   <meta property="og:image" content="__SITE_URL__/home-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <link rel="stylesheet" href="fan.css?v=11">
+  <link rel="stylesheet" href="fan.css?v=12">
   <script src="fan-content.js?v=__FAN_REVISION__" defer></script>
   <script src="layout.js?v=2" defer></script>
   <script src="releases.js?v=1" defer></script>
   <script src="discography.js?v=1" defer></script>
-  <script src="fan.js?v=8" defer></script>
+  <script src="fan.js?v=9" defer></script>
 </head>
 <body>
   <main id="page-layout">
@@ -69,7 +69,13 @@
             <div><dt>Born in</dt><dd id="birthplace"></dd></div>
           </dl>
           <p class="bio" id="bio"></p>
-          <a class="watch" id="watch" href=""></a>
+          <button class="watch" id="watch" type="button" aria-expanded="false" aria-controls="trailer">Watch trailer</button>
+        </div>
+      </div>
+      <div class="trailer" id="trailer" inert>
+        <div class="trailer-content">
+          <div class="trailer-frame" id="trailer-frame"></div>
+          <a class="watch" id="trailer-link" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
         </div>
       </div>
     </section>

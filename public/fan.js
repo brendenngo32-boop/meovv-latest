@@ -6,6 +6,17 @@ const profileView = document.getElementById('profile-view');
 const openProfiles = document.querySelector('.hero .button');
 const portrait = document.getElementById('portrait');
 const watch = document.getElementById('watch');
+const trailer = document.getElementById('trailer');
+const trailerFrame = document.getElementById('trailer-frame');
+const trailerLink = document.getElementById('trailer-link');
+const trailerPlaylist = 'PLPDPogdkFOSGyy0pAxyG1eGNiNmy5OlP0';
+const trailerIds = {
+  sooin: 'o6hHVLVnsIc',
+  gawon: 'RY7iY1AFHpY',
+  anna: 'vFPlz1XJ024',
+  narin: 'pnF6mEULZBg',
+  ella: 'mHEaODi8uR4'
+};
 const carousel = membersView.querySelector('.carousel');
 const cardsById = new Map([...carousel.querySelectorAll('.card')].map(card => [card.hash.slice(1), card]));
 let cards = [...cardsById.values()];
@@ -36,6 +47,7 @@ function render(moveFocus = false) {
   const route = location.hash.slice(1);
   const member = Object.hasOwn(members, route) ? members[route] : null;
   const nextView = member ? profileView : membersView;
+  if (route !== selectedMember) closeTrailer();
   if (!member && route !== 'members') {
     if (overlay.open) {
       overlay.close();
@@ -63,9 +75,6 @@ function render(moveFocus = false) {
     for (const [id, value] of Object.entries(fields)) {
       document.getElementById(id).textContent = value;
     }
-    watch.href = 'https://www.youtube.com/@MEOVV_OFFICIAL/search?query='
-      + encodeURIComponent(`MEOVV ${member.name} trailer`);
-    watch.textContent = 'Find debut trailer';
   }
 
   const opening = !overlay.open;
@@ -106,6 +115,45 @@ function render(moveFocus = false) {
   activeView = nextView;
   selectedMember = member ? route : null;
 }
+
+function closeTrailer() {
+  watch.setAttribute('aria-expanded', 'false');
+  watch.textContent = 'Watch trailer';
+  trailer.inert = true;
+  trailer.classList.remove('expanded');
+  trailerFrame.replaceChildren();
+}
+
+function revealTrailer() {
+  if (!trailer.inert) trailerFrame.scrollIntoView({ block: 'nearest' });
+}
+
+trailer.addEventListener('transitionend', event => {
+  if (event.target === trailer && event.propertyName === 'grid-template-rows') revealTrailer();
+});
+
+watch.addEventListener('click', () => {
+  if (!trailer.inert) {
+    closeTrailer();
+    return;
+  }
+
+  const id = trailerIds[selectedMember];
+  if (!id) return;
+  const frame = document.createElement('iframe');
+  frame.title = members[selectedMember].name + ' debut trailer';
+  frame.src = `https://www.youtube.com/embed/${id}?playsinline=1&rel=0`;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen = true;
+  trailerFrame.replaceChildren(frame);
+  trailerLink.href = `https://www.youtube.com/watch?v=${id}&list=${trailerPlaylist}`;
+  watch.setAttribute('aria-expanded', 'true');
+  watch.textContent = 'Hide trailer';
+  trailer.inert = false;
+  trailer.classList.add('expanded');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(revealTrailer);
+});
 
 function closeProfiles() {
   location.hash = '';
